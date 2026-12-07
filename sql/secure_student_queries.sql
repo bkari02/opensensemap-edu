@@ -71,18 +71,6 @@ BEGIN
   END LOOP;
 END $$;
 
--- RLS policies: allow edu_query to SELECT from data tables.
--- (RLS must already be enabled on these tables - see schema.sql)
-DROP POLICY IF EXISTS edu_query_select_device ON device;
-CREATE POLICY edu_query_select_device
-    ON device FOR SELECT TO edu_query USING (true);
-DROP POLICY IF EXISTS edu_query_select_sensor ON sensor;
-CREATE POLICY edu_query_select_sensor
-    ON sensor FOR SELECT TO edu_query USING (true);
-DROP POLICY IF EXISTS edu_query_select_measurement ON measurement;
-CREATE POLICY edu_query_select_measurement
-    ON measurement FOR SELECT TO edu_query USING (true);
-
 -- Final check: abort if edu_query can still reach anything else, for
 -- example through rights granted to PUBLIC.
 DO $$

@@ -190,28 +190,3 @@ FROM measurement m
 JOIN sensor s ON m.sensor_id = s.id
 JOIN device d ON s.device_id = d.id
 WHERE m.time > NOW() - INTERVAL '24 hours';
-
--- Set security_invoker on all views so they respect RLS of the calling role
-ALTER VIEW view_devices SET (security_invoker = on);
-ALTER VIEW view_sensors SET (security_invoker = on);
-ALTER VIEW view_recent_measurements SET (security_invoker = on);
-
--- =====================
--- 9. ROW LEVEL SECURITY
--- =====================
--- RLS is enabled on ALL tables. Data tables (device, sensor, measurement)
--- have SELECT policies for the edu_query role so student queries can read
--- them. App tables (edu_user, scenario, task, etc.) have no edu_query
--- policies, so edu_query cannot access them at all.
-
-ALTER TABLE edu_user ENABLE ROW LEVEL SECURITY;
-ALTER TABLE device ENABLE ROW LEVEL SECURITY;
-ALTER TABLE sensor ENABLE ROW LEVEL SECURITY;
-ALTER TABLE measurement ENABLE ROW LEVEL SECURITY;
-ALTER TABLE scenario ENABLE ROW LEVEL SECURITY;
-ALTER TABLE task ENABLE ROW LEVEL SECURITY;
-ALTER TABLE query_submission ENABLE ROW LEVEL SECURITY;
-ALTER TABLE user_progress ENABLE ROW LEVEL SECURITY;
-
--- SELECT policies for edu_query are created in secure_student_queries.sql,
--- because the edu_query role does not exist yet at this point.
