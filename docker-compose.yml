@@ -1,0 +1,39 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: opensensemap_edu
+      POSTGRES_USER: edu_admin
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - /srv/data/pgdata:/var/lib/postgresql/data
+      - ./sql:/sql:ro                  # makes your SQL scripts available inside the container
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U edu_admin -d opensensemap_edu"]
+      interval: 5s
+      retries: 20
+    restart: unless-stopped
+
+  app:
+    build: .
+    environment:
+      SPRING_PROFILES_ACTIVE: production
+      PORT: 8080
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/opensensemap_edu
+      SPRING_DATASOURCE_USERNAME: edu_admin
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+      EDU_QUERY_PASSWORD: ${EDU_QUERY_PASSWORD}
+    depends_on:
+      db: { condition: service_healthy }
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2
+    ports: ["80:80"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    restart: unless-stopped
+
+volumes:
+  caddy_data:

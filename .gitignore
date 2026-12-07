@@ -44,3 +44,6 @@ run_sync.bat
 *.csv
 *.sql.bak
 *.dump
+
+# === Environment files ===
+.env
